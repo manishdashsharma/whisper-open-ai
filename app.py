@@ -10,14 +10,22 @@ import logging
 app = Flask(__name__)
 CORS(app)
 
-# Configure logging
+# Configure logging with fallback
+log_handlers = [logging.StreamHandler()]
+
+# Try to add file handler, fallback to console only if it fails
+try:
+    import os
+    os.makedirs('/app/logs', exist_ok=True)
+    log_handlers.append(logging.FileHandler('/app/logs/whisper.log'))
+except (PermissionError, OSError):
+    # If we can't write to logs directory, just use console logging
+    pass
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('/app/logs/whisper.log'),
-        logging.StreamHandler()
-    ]
+    handlers=log_handlers
 )
 logger = logging.getLogger(__name__)
 

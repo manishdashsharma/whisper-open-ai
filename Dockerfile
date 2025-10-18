@@ -18,8 +18,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY app.py .
 
-# Create non-root user
+# Create non-root user and setup directories
 RUN adduser --disabled-password --gecos '' appuser && \
+    mkdir -p /app/logs /app/data && \
     chown -R appuser:appuser /app
 USER appuser
 
